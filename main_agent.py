@@ -16,7 +16,7 @@ client = OpenAI(
     api_key=OPENAI_API_KEY
 )
 
-MODEL_NAME = "openai/gpt-3.5-turbo"  # Более стабильная модель
+MODEL_NAME = "openai/gpt-oss-20b:free"
 
 # --- Основной цикл агента ---
 def run_agent(user_request: str):
