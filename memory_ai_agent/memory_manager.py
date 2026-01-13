@@ -26,7 +26,7 @@ class ConversationMemory:
         self.buffer.append({"role": role, "content": content})
         self._prune()
 
-    def __prune(self):
+    def _prune(self):
         """
         Обрезает историю диалога до максимального количества сообщений.
         Удаляет самые старые сообщения, сохраняя недавние.
