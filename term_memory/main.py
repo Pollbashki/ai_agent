@@ -43,6 +43,3 @@ if collection.count() == 0:
     print(f"Коллекция '{collection_name}' успешно наполнена. Добавлено документов: {collection.count()}")
 else:
     print(f"Коллекция '{collection_name}' уже существует. Документов в базе: {collection.count()}")
-
-# Initialize ChromaDB
-db = chromadb.Client()
