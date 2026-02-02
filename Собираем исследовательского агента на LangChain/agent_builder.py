@@ -1,6 +1,7 @@
 import os
-from langchain.agents import tool
+from langchain_core.tools import tool
 from duckduckgo_search import DDGS
+from langsmith import Client
 
 from openai import OpenAI
 
@@ -20,4 +21,12 @@ def search_internet(query: str) -> str:
         return "\n".join(result) if result else "результатов не найдено."
     
 # Создаем список инструментов, которые будут доступны агенту
+tools = [search_internet]
+# Скачиваем готовый шаблон промпта для ReAct-агентов
 
+# Создаем клиент для работы с Langsmith
+client = Client()
+# Загружаем готовый шаблон промпта для ReAct-агентов
+prompt = client.pull_prompt("hwchase17/react")
+
+print(prompt.template)
