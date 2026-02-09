@@ -3,7 +3,8 @@ from langchain_core.tools import tool
 from duckduckgo_search import DDGS
 from langsmith import Client
 
-from openai import OpenAI
+from langchain_openai import ChatOpenAI
+from langchain_core.agents import create_react_agent
 
 @tool
 def search_internet(query: str) -> str:
@@ -29,4 +30,16 @@ client = Client()
 # Загружаем готовый шаблон промпта для ReAct-агентов
 prompt = client.pull_prompt("hwchase17/react")
 
-print(prompt.template)
+# Выбираем модель.
+llm = ChatOpenAI(
+    base_url=os.getenv("OPENAI_API_URL"),
+    api_key=os.getenv("OPENROUTER_API_KEY"),
+    model="google/gemma-3-27b-it:free",
+    temperature=0
+)
+
+# Теперь собираем агента.
+# Эта функция связывает LLM с промптом и набором инструментов.
+# Она создает "мозг" агента, который знает, как использовать инструменты
+# для ответа на вопросы в соответствии с логикой ReAct.
+agent = create_react_agent(llm, prompt, tools)
