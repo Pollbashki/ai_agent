@@ -4,7 +4,9 @@ from duckduckgo_search import DDGS
 from langsmith import Client
 
 from langchain_openai import ChatOpenAI
-from langchain_core.agents import create_react_agent
+# from langchain_core.agents import initialize_agent, AgentType  # Устаревший импорт
+from langchain.agents import create_agent  # Актуальный способ создания агентов
+# AgentExecutor теперь создается через create_react_agent
 
 @tool
 def search_internet(query: str) -> str:
@@ -30,11 +32,18 @@ client = Client()
 # Загружаем готовый шаблон промпта для ReAct-агентов
 prompt = client.pull_prompt("hwchase17/react")
 
-# Выбираем модель.
+
+
+# Проверяем наличие API ключа
+openrouter_api_key = os.getenv("OPENROUTER_API_KEY")
+if not openrouter_api_key:
+    raise ValueError("OPENROUTER_API_KEY не установлен. Пожалуйста, установите переменную окружения OPENROUTER_API_KEY.")
+
+# Используем ChatOpenAI с настройками для OpenRouter
 llm = ChatOpenAI(
-    base_url=os.getenv("OPENAI_API_URL"),
-    api_key=os.getenv("OPENROUTER_API_KEY"),
-    model="google/gemma-3-27b-it:free",
+    base_url="https://openrouter.ai/api/v1",  # URL OpenRouter
+    api_key=openrouter_api_key,
+    model="google/gemma-3-27b-it:free",  # Модель на OpenRouter
     temperature=0
 )
 
@@ -42,4 +51,27 @@ llm = ChatOpenAI(
 # Эта функция связывает LLM с промптом и набором инструментов.
 # Она создает "мозг" агента, который знает, как использовать инструменты
 # для ответа на вопросы в соответствии с логикой ReAct.
-agent = create_react_agent(llm, prompt, tools)
+# Создаем агента с помощью актуального API
+agent = create_agent(
+    llm=llm,
+    agent_type="react",
+    tools=tools,
+    prompt=prompt
+)
+
+# Создаем исполнителя агента.
+# Он будет использовать агент для ответа на вопросы.
+# executor теперь встроен в агент, созданный через create_react_agent
+executor = agent  # Используем агент напрямую как исполнителя
+
+if __name__ == "__main__":
+    print("Агент-исследователь готов к работе. Введите ваш вопрос:")
+    user_question = input()
+    
+    # Запускаем исполнителя агента
+    try:
+        result = executor.invoke({"input": user_question})
+        print("\n--- Финальный ответ агента ---")
+        print(result["output"])
+    except Exception as e:
+        print(f"Произошла ошибка: {e}")
